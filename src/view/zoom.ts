@@ -95,7 +95,10 @@ export class Zoom extends HTMLElement {
     });
 
     const closeButton = h("button", [new Attribute("type", "button"),
-      new Attribute("class", "back-to-reports")], [t("Back to reports")]);
+      new Attribute("class", "back-to-reports")], [
+      h("span", [new Attribute("aria-hidden", "true")], [t("←")]),
+      t("Back to reports"),
+    ]);
     closeButton.addEventListener("click", () => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "q" }));
     });

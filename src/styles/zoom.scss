@@ -161,13 +161,20 @@ button {
 }
 
 qc-zoom .back-to-reports {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid $pane-border-color;
+  border: 1px solid $section-border-color;
   border-radius: 4px;
   background: white;
   white-space: nowrap;
   cursor: pointer;
+
+  &:hover {
+    border-color: $icon-color;
+  }
 }
 
 qc-rating-buttons {
