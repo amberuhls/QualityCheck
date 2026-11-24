@@ -11,7 +11,7 @@ qc-sidebar {
   border-bottom: 1px solid $pane-border-color;
 
   &[hidden],
-  > [hidden] {
+  > .report-sort[hidden] {
     display: none;
   }
 
