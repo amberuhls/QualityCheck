@@ -3,7 +3,7 @@ import { Rating, ratingDisplayNames, RatingProperty } from "../model";
 
 import { Attribute, h, t } from "./render";
 
-const ratingsForButtons: Rating[] = ["good", "uncertain", "bad"];
+const ratingsForButtons: Rating[] = ["good", "bad", "uncertain"];
 
 export class RatingButtonGroup extends HTMLElement {
   static define(): void {
