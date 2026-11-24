@@ -29,22 +29,31 @@ qc-sidebar {
   }
 
   .report-sort {
-    font-size: 0.875rem;
+    padding: 4px;
+    background: $pane-border-color;
+    border-radius: 6px;
+
+    > span {
+      padding: 0 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
   }
 
   a,
   button {
     padding: 7px 10px;
-    border: 1px solid transparent;
+    border: 1px solid #a3a3a3;
     border-radius: 4px;
+    background: white;
     color: inherit;
     font: inherit;
     text-decoration: none;
     cursor: pointer;
 
     &:hover {
-      border-color: $pane-border-color;
-      background: white;
+      border-color: $icon-color;
+      background: $pane-background-color;
     }
 
     &[aria-current] {

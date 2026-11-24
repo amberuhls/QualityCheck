@@ -81,8 +81,15 @@ export class Sidebar extends HTMLElement {
     this.sortKeyButton = sortKeyButton as { [key in SortKey]: HTMLElement };
     this.sortKeyButtonGroup = h(
       "div",
-      [new Attribute("class", "report-sort")],
-      [t("Sort by"), ...Object.values(this.sortKeyButton)]
+      [
+        new Attribute("class", "report-sort"),
+        new Attribute("role", "group"),
+        new Attribute("aria-labelledby", "report-sort-label"),
+      ],
+      [
+        h("span", [new Attribute("id", "report-sort-label")], [t("Sort by")]),
+        ...Object.values(this.sortKeyButton),
+      ]
     );
 
     this.appendChild(h("nav", [new Attribute("aria-label", "QC views")],
