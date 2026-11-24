@@ -88,9 +88,9 @@ qc-explorer {
       font-size: 0.8rem;
       white-space: nowrap;
 
-      &[data-rating="good"] { background: #deefdf; }
-      &[data-rating="uncertain"] { background: #fff1c9; }
-      &[data-rating="bad"] { background: #f9e0df; }
+      &[data-rating="good"] { background: $rating-good-background; }
+      &[data-rating="uncertain"] { background: $rating-uncertain-background; }
+      &[data-rating="bad"] { background: $rating-bad-background; }
     }
   }
 

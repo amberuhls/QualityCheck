@@ -202,10 +202,32 @@ qc-zoom > nav > ul qc-rating-buttons .button {
     text-align: center;
   }
 
-  &:hover,
+  &:hover {
+    border-color: $icon-color;
+  }
+
   &.active {
-    background: $icon-color;
-    color: $icon-color-inverse;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px currentColor;
+
+    &.good {
+      background: $rating-good-background;
+      color: #20532d;
+    }
+
+    &.bad {
+      background: $rating-bad-background;
+      color: #842f29;
+    }
+
+    &.uncertain {
+      background: $rating-uncertain-background;
+      color: #694800;
+    }
+
+    &::after {
+      background-color: currentColor;
+    }
 
     &.uncertain::after {
       background: none;

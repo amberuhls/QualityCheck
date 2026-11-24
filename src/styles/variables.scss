@@ -25,3 +25,7 @@ $subject-tag-background: lighten(red, 45%);
 $task-tag-background: lighten(green, 70%);
 $session-tag-background: lighten(magenta, 45%);
 $run-tag-background: lighten($cyan, 3%);
+
+$rating-good-background: #deefdf;
+$rating-bad-background: #f9e0df;
+$rating-uncertain-background: #fff1c9;
