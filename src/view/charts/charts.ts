@@ -16,6 +16,7 @@ import {
 } from "../../model";
 
 import { Attribute, h, t } from "../render";
+import { reviewProgress } from "../review-progress";
 
 import { BoxPlot } from "./box-plot";
 import { MosaicPlot } from "./mosaic-plot";
@@ -183,28 +184,9 @@ export class Charts extends HTMLElement {
         "image"
       );
     }
-    const reportCount = viewModel.model.ratingPropertiesByHash.size;
-    const reviewSummary = h("p", [], []);
-    const counts = { none: reportCount, good: 0, uncertain: 0, bad: 0 };
-    const updateReviewSummary = () => {
-      reviewSummary.textContent =
-        `${counts.good + counts.bad} of ${reportCount} finalized · ${counts.uncertain} to revisit · ${counts.none} unrated`;
-    };
-    updateReviewSummary();
-    for (const property of viewModel.model.ratingPropertiesByHash.values()) {
-      let previous: keyof typeof counts = "none";
-      property.listen((rating) => {
-        if (rating !== previous) {
-          counts[previous]--;
-          counts[rating]++;
-          previous = rating;
-          updateReviewSummary();
-        }
-      });
-    }
     this.middleChart = new ChartContainer(
       "Review progress",
-      reviewSummary,
+      reviewProgress(viewModel.model.ratingPropertiesByHash),
       ["exclude", ...Object.values(imgTypeStrs)],
       { exclude: "Scan summary", ...imgTypeStrDisplayNames },
       { exclude: scanMosaicPlot, ...imgTypeStrMosaicPlots },

@@ -9,11 +9,29 @@ qc-explorer {
 
   overflow: hidden;
 
-  .report-list {
+  .report-navigation {
     flex: 0 0 clamp(220px, 28vw, 360px);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     border-right: 1px solid $section-border-color;
     background: $pane-background-color;
+
+    .review-progress {
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: white;
+      border-bottom: 1px solid $section-border-color;
+    }
+  }
+
+  .report-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     padding: 10px;
 
     details {
@@ -97,7 +115,7 @@ qc-explorer {
   @media (max-width: 640px) {
     flex-direction: column;
 
-    .report-list {
+    .report-navigation {
       flex: 0 0 32%;
       border-right: none;
       border-bottom: 1px solid $pane-border-color;
