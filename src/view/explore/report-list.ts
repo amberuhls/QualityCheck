@@ -20,19 +20,26 @@ export class ReportList {
     const hashes = new Map(
       Object.entries(navigator.leafNodesByHash[sortKey]).map(([hash, item]) => [item, hash])
     );
+    const subjectTag = (sub: string) => h("span",
+      [new Attribute("class", "report-tag subject")], [t(`Subject ${sub}`)]);
     for (const item of navigator.items[sortKey]) {
-      const title = sortKey === "sub" ? `Subject ${item.sub}` : imgTypeStrDisplayNames[item.type];
-      const group = h("details", [], [h("summary", [], [t(title)])]);
+      const title = sortKey === "sub"
+        ? subjectTag(item.sub)
+        : t(imgTypeStrDisplayNames[item.type]);
+      const group = h("details", [], [h("summary", [], [title])]);
+      let previousSubject: string | undefined;
       for (const report of item.childNodes) {
         const hash = hashes.get(report);
         const img = viewModel.model.imgsByHash[hash];
-        const label = sortKey === "sub" ? imgTypeStrDisplayNames[img.type] : `Subject ${img.sub}`;
+        const label = sortKey === "sub" ? t(imgTypeStrDisplayNames[img.type]) : subjectTag(img.sub);
         const metadata = [
-          img.task && `Task ${img.task}`,
-          img.ses && `Session ${img.ses}`,
-          img.run && `Run ${img.run}`,
-          img.dir && `Direction ${img.dir}`,
-        ].filter(Boolean).join(" · ");
+          { kind: "task", name: "Task", value: img.task },
+          { kind: "session", name: "Session", value: img.ses },
+          { kind: "run", name: "Run", value: img.run },
+          { kind: "direction", name: "Direction", value: img.dir },
+        ].filter(({ value }) => Boolean(value)).map(({ kind, name, value }) =>
+          h("span", [new Attribute("class", `report-tag ${kind}`)], [t(`${name} ${value}`)])
+        );
 
         const loc = new Location("explore");
         loc.sortKey = sortKey;
@@ -44,9 +51,13 @@ export class ReportList {
           status.dataset.rating = rating;
         });
         const link = h("a", [new Attribute("href", loc.toFragmentIdentifier())], [
-          h("span", [], [t(label), metadata ? h("small", [], [t(metadata)]) : undefined]),
+          h("span", [], [label, metadata.length ? h("small", [], metadata) : undefined]),
           status,
         ]);
+        if (sortKey === "type" && previousSubject !== undefined && previousSubject !== img.sub) {
+          link.classList.add("subject-start");
+        }
+        previousSubject = img.sub;
         this.rows.set(hash, { link, group });
         group.appendChild(link);
       }

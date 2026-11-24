@@ -12,9 +12,18 @@ qc-explorer {
   .report-list {
     flex: 0 0 clamp(220px, 28vw, 360px);
     overflow-y: auto;
-    border-right: 1px solid $pane-border-color;
+    border-right: 1px solid $section-border-color;
     background: $pane-background-color;
     padding: 10px;
+
+    details {
+      border: 1px solid transparent;
+      border-radius: 4px;
+
+      &[open] {
+        border-color: $section-border-color;
+      }
+    }
 
     details + details {
       margin-top: 6px;
@@ -37,6 +46,12 @@ qc-explorer {
       border: 1px solid transparent;
       border-radius: 4px;
 
+      &.subject-start {
+        border-top-color: $section-border-color;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+      }
+
       &:hover {
         background: white;
       }
@@ -48,8 +63,21 @@ qc-explorer {
     }
 
     small {
-      display: block;
-      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .report-tag {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 3px;
+
+      &.subject { background: $subject-tag-background; }
+      &.task { background: $task-tag-background; }
+      &.session { background: $session-tag-background; }
+      &.run { background: $run-tag-background; }
     }
 
     .report-rating {
@@ -126,6 +154,7 @@ qc-explorer {
 
       .extra {
         border-radius: 3px;
+        border: 1px solid $section-border-color;
         background-color: $pane-background-color;
         padding: 12px;
 
