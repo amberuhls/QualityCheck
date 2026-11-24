@@ -10,7 +10,7 @@ import { Attribute, h, t } from "../render";
 export class ReportList {
   readonly element: HTMLElement;
   private rows = new Map<string, { link: HTMLAnchorElement; group: HTMLDetailsElement }>();
-  private active: HTMLAnchorElement | undefined;
+  private active: { link: HTMLAnchorElement; group: HTMLDetailsElement } | undefined;
 
   constructor(viewModel: ViewModel, sortKey: SortKey) {
     this.element = h("nav", [new Attribute("class", "report-list"),
@@ -56,11 +56,16 @@ export class ReportList {
 
   select(hash: string): void {
     const row = this.rows.get(hash);
-    if (!row || row.link === this.active) {
+    if (!row || row === this.active) {
       return;
     }
-    this.active?.removeAttribute("aria-current");
-    this.active = row.link;
+    if (this.active) {
+      this.active.link.removeAttribute("aria-current");
+      if (this.active.group !== row.group) {
+        this.active.group.open = false;
+      }
+    }
+    this.active = row;
     row.group.open = true;
     row.link.setAttribute("aria-current", "true");
     if (row.link.isConnected) {
