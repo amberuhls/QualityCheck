@@ -299,3 +299,13 @@ qc-zoom > nav > ul .zoom-tools {
     text-align: center;
   }
 }
+
+qc-zoom > nav > ul .queue-tools {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  height: auto;
+
+  [role="status"] {
+    font-size: 0.875rem;
+  }
+}
