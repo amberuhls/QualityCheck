@@ -13,7 +13,7 @@ qc-zoom {
 
   > .container {
     width: 100vw;
-    height: calc(100vh - 48px);
+    height: calc(100vh - 60px);
 
     img {
       width: 100%;
@@ -26,8 +26,8 @@ qc-zoom {
 
   > nav {
     width: 100%;
-    height: 48px;
-    min-height: 48px;
+    height: 60px;
+    min-height: 60px;
 
     position: relative;
 
@@ -83,6 +83,7 @@ qc-zoom {
       }
 
       .buttons {
+        height: auto;
         .button:not(:last-child) {
           margin-right: 8px;
         }
@@ -166,10 +167,13 @@ qc-explorer qc-rating-buttons .button,
 qc-zoom > nav > ul qc-rating-buttons .button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   width: auto;
-  min-height: 32px;
-  padding: 0 7px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
   margin: 0;
   border: 1px solid #a3a3a3;
   border-radius: 4px;
@@ -182,8 +186,8 @@ qc-zoom > nav > ul qc-rating-buttons .button {
     content: "";
     display: block;
     order: -1;
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
     mask-size: contain;
     mask-repeat: no-repeat;
     mask-position: center;
@@ -193,6 +197,7 @@ qc-zoom > nav > ul qc-rating-buttons .button {
   &.uncertain::after {
     content: "⚑";
     height: auto;
+    font-size: 20px;
     background: none;
     text-align: center;
   }
