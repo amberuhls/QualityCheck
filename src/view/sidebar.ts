@@ -95,6 +95,9 @@ export class Sidebar extends HTMLElement {
     this.appendChild(h("nav", [new Attribute("aria-label", "QC views")],
       Object.values(this.viewTypeButton)));
     this.appendChild(this.sortKeyButtonGroup);
+    if (viewModel.model.imgsArray.length === 0) {
+      this.appendChild(h("span", [], [t("No reviewable reports were loaded.")]));
+    }
     this.appendChild(h("div", [new Attribute("class", "rating-actions")],
       [importButton, fileInput, exportButton]));
 
