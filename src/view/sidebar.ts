@@ -75,7 +75,7 @@ export class Sidebar extends HTMLElement {
         [
           new Attribute("href", Location.makeDynamicHref({}, "explore", sortKey)),
         ],
-        [t(sortKeyDisplayNames[sortKey])]
+        [t(sortKey === "type" ? "Report type" : sortKeyDisplayNames[sortKey])]
       );
     }
     this.sortKeyButton = sortKeyButton as { [key in SortKey]: HTMLElement };
@@ -87,7 +87,7 @@ export class Sidebar extends HTMLElement {
         new Attribute("aria-labelledby", "report-sort-label"),
       ],
       [
-        h("span", [new Attribute("id", "report-sort-label")], [t("Sort by")]),
+        h("span", [new Attribute("id", "report-sort-label")], [t("Group by")]),
         ...Object.values(this.sortKeyButton),
       ]
     );
@@ -166,6 +166,10 @@ export class Sidebar extends HTMLElement {
       explore.hash = loc.hash;
       explore.sortKey = loc.sortKey;
       this.viewTypeButton.explore.setAttribute("href", explore.toFragmentIdentifier());
+      for (const sortKey of sortKeys) {
+        explore.sortKey = sortKey;
+        this.sortKeyButton[sortKey].setAttribute("href", explore.toFragmentIdentifier());
+      }
     }
     this.sortKey = loc.sortKey;
     for (const [key, link] of Object.entries(this.sortKeyButton)) {

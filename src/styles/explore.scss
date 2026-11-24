@@ -9,67 +9,77 @@ qc-explorer {
 
   overflow: hidden;
 
-  qc-navigator {
-    position: relative;
+  .report-list {
+    flex: 0 0 clamp(220px, 28vw, 360px);
+    overflow-y: auto;
+    border-right: 1px solid $pane-border-color;
+    background: $pane-background-color;
+    padding: 10px;
 
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+    details + details {
+      margin-top: 6px;
+    }
 
-    border-right: 3px solid $pane-border-color;
-    // background-color: rgb(245, 251, 247);
+    summary {
+      padding: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-    padding: 0 8px;
+    a {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      color: inherit;
+      text-decoration: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
 
-    height: 100%;
-    .points {
-      position: relative;
-
-      height: 100%;
-      overflow-y: scroll;
-
-      scrollbar-width: none;
-      &::-webkit-scrollbar {
-        width: 0px;
-        background: transparent;
+      &:hover {
+        background: white;
       }
 
-      &.left {
-        a.point {
-          margin-bottom: 12px;
-        }
-      }
-
-      &::before,
-      &::after {
-        content: "";
-        height: 50vh;
-        display: block;
-      }
-
-      a.point {
-        display: block;
-
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
-
-        &.last:not(:last-child) {
-          margin-bottom: 24px;
-        }
+      &[aria-current] {
+        background: white;
+        border-color: $icon-color;
       }
     }
 
-    canvas {
-      position: sticky;
-      top: 0;
-      height: 100%;
-      width: 32px;
+    small {
+      display: block;
+      margin-top: 3px;
+    }
+
+    .report-rating {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: white;
+      border: 1px solid #a3a3a3;
+      font-size: 0.8rem;
+      white-space: nowrap;
+
+      &[data-rating="good"] { background: #deefdf; }
+      &[data-rating="uncertain"] { background: #fff1c9; }
+      &[data-rating="bad"] { background: #f9e0df; }
+    }
+  }
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+
+    .report-list {
+      flex: 0 0 32%;
+      border-right: none;
+      border-bottom: 1px solid $pane-border-color;
     }
   }
 
   .container {
     flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
