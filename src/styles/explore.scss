@@ -92,6 +92,7 @@ qc-explorer {
       padding: 2px 5px;
       border-radius: 3px;
 
+      &.report-type { background: $report-type-tag-background; }
       &.subject { background: $subject-tag-background; }
       &.task { background: $task-tag-background; }
       &.session { background: $session-tag-background; }

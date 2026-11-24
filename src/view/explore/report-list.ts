@@ -1,4 +1,5 @@
 import {
+  ImgTypeStr,
   Location,
   SortKey,
   imgTypeStrDisplayNames,
@@ -22,16 +23,18 @@ export class ReportList {
     );
     const subjectTag = (sub: string) => h("span",
       [new Attribute("class", "report-tag subject")], [t(`Subject ${sub}`)]);
+    const typeTag = (type: ImgTypeStr) => h("span",
+      [new Attribute("class", "report-tag report-type")], [t(imgTypeStrDisplayNames[type])]);
     for (const item of navigator.items[sortKey]) {
       const title = sortKey === "sub"
         ? subjectTag(item.sub)
-        : t(imgTypeStrDisplayNames[item.type]);
+        : typeTag(item.type);
       const group = h("details", [], [h("summary", [], [title])]);
       let previousSubject: string | undefined;
       for (const report of item.childNodes) {
         const hash = hashes.get(report);
         const img = viewModel.model.imgsByHash[hash];
-        const label = sortKey === "sub" ? t(imgTypeStrDisplayNames[img.type]) : subjectTag(img.sub);
+        const label = sortKey === "sub" ? typeTag(img.type) : subjectTag(img.sub);
         const metadata = [
           { kind: "task", name: "Task", value: img.task },
           { kind: "session", name: "Session", value: img.ses },

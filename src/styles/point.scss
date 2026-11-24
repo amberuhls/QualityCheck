@@ -67,7 +67,7 @@ a.point {
       }
       &.type {
         span.value {
-          background-color: lighten(blue, 45%);
+          background-color: $report-type-tag-background;
           // text-decoration: underline;
           font-weight: 600;
         }
