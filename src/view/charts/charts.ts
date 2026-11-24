@@ -184,17 +184,21 @@ export class Charts extends HTMLElement {
       );
     }
     const reportCount = viewModel.model.ratingPropertiesByHash.size;
-    const reviewSummary = h("p", [], [t(`0 of ${reportCount} reports rated · ${reportCount} unrated`)]);
-    let ratedCount = 0;
+    const reviewSummary = h("p", [], []);
+    const counts = { none: reportCount, good: 0, uncertain: 0, bad: 0 };
+    const updateReviewSummary = () => {
+      reviewSummary.textContent =
+        `${counts.good + counts.bad} of ${reportCount} finalized · ${counts.uncertain} to revisit · ${counts.none} unrated`;
+    };
+    updateReviewSummary();
     for (const property of viewModel.model.ratingPropertiesByHash.values()) {
-      let wasRated = false;
+      let previous: keyof typeof counts = "none";
       property.listen((rating) => {
-        const isRated = rating !== "none";
-        if (isRated !== wasRated) {
-          ratedCount += isRated ? 1 : -1;
-          wasRated = isRated;
-          reviewSummary.textContent =
-            `${ratedCount} of ${reportCount} reports rated · ${reportCount - ratedCount} unrated`;
+        if (rating !== previous) {
+          counts[previous]--;
+          counts[rating]++;
+          previous = rating;
+          updateReviewSummary();
         }
       });
     }

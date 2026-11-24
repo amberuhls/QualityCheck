@@ -8,7 +8,7 @@ export function isRating(s: string): s is Rating {
 export const ratingDisplayNames: { [key in Rating]: string } = {
   none: "No rating",
   good: "Good",
-  uncertain: "Uncertain",
+  uncertain: "Review later",
   bad: "Bad",
 } as const;
 

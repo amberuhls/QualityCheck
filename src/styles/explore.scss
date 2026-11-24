@@ -113,41 +113,6 @@ qc-explorer {
 
     qc-rating-buttons {
       margin: 6px 0;
-
-      .button {
-        position: relative;
-        align-self: center;
-        justify-content: center;
-        height: 56px;
-        width: 56px;
-        border-radius: 3px;
-        background-color: $pane-background-color;
-
-        &:not(:first-child) {
-          margin-left: 16px;
-        }
-
-        &::after {
-          content: "";
-          display: block;
-          mask-repeat: no-repeat;
-          mask-position: center;
-          background-color: $icon-color;
-          mask-size: 80% 80%;
-          width: 100%;
-          height: 100%;
-        }
-
-        &:hover,
-        &.active {
-          cursor: pointer;
-          background-color: $icon-color;
-          box-shadow: 0px 0 3px rgba(0, 0, 0, 0.1);
-          &::after {
-            background-color: $icon-color-inverse;
-          }
-        }
-      }
     }
 
     .extras {

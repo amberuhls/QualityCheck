@@ -140,7 +140,7 @@ button {
     mask-image: icon("mood/v6");
   }
   &.uncertain::after {
-    mask-image: icon("sentiment_satisfied/v5");
+    mask-image: none;
   }
   &.bad::after {
     mask-image: icon("sentiment_very_dissatisfied/v5");
@@ -155,4 +155,85 @@ qc-zoom .back-to-reports {
   background: white;
   white-space: nowrap;
   cursor: pointer;
+}
+
+qc-rating-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+qc-explorer qc-rating-buttons .button,
+qc-zoom > nav > ul qc-rating-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-height: 32px;
+  padding: 0 7px;
+  margin: 0;
+  border: 1px solid #a3a3a3;
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    display: block;
+    order: -1;
+    width: 16px;
+    height: 16px;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    background-color: currentColor;
+  }
+
+  &.uncertain::after {
+    content: "⚑";
+    height: auto;
+    background: none;
+    text-align: center;
+  }
+
+  &:hover,
+  &.active {
+    background: $icon-color;
+    color: $icon-color-inverse;
+
+    &.uncertain::after {
+      background: none;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  qc-zoom {
+    display: flex;
+    flex-direction: column;
+
+    > .container {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+    }
+
+    > nav {
+      height: auto;
+      padding: 6px;
+
+      > ul {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 4px;
+
+        > li.points {
+          flex: 0 0 100%;
+          order: -1;
+          overflow-x: auto;
+        }
+      }
+    }
+  }
 }
