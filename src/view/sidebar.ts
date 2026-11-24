@@ -1,7 +1,6 @@
 import {
   Location,
   ViewType,
-  viewTypes,
   viewTypeDisplayNames,
   SortKey,
   sortKeys,
@@ -25,8 +24,7 @@ export class Sidebar extends HTMLElement {
   sortKeyButtonGroup: HTMLElement;
   sortKeyButton: { [key in SortKey]: HTMLElement };
 
-  viewTypeButtonGroup: HTMLElement;
-  viewTypeButton: { [key in ViewType]: HTMLElement };
+  viewTypeButton: Record<"explore" | "charts", HTMLElement>;
 
   constructor(viewModel: ViewModel) {
     super();
@@ -34,9 +32,9 @@ export class Sidebar extends HTMLElement {
     this.viewModel = viewModel;
 
     const importButton = h(
-      "a",
-      [new Attribute("class", "dropdown-item")],
-      [t("Import")]
+      "button",
+      [new Attribute("type", "button")],
+      [t("Import ratings")]
     );
     const fileInput = h(
       "input",
@@ -51,37 +49,30 @@ export class Sidebar extends HTMLElement {
     const exportButton = h(
       "a",
       [
-        new Attribute("class", "dropdown-item"),
+        new Attribute("href", "#"),
         new Attribute("target", "_blank"),
         new Attribute("download", "exclude.json"),
       ],
-      [t("Export")]
+      [t("Export ratings")]
     );
 
-    const viewTypeButton: { [key in ViewType]?: HTMLElement } = {};
-    for (const viewType of viewTypes) {
-      viewTypeButton[viewType] = h(
+    const viewLink = (viewType: "explore" | "charts") =>
+      h(
         "a",
-        [
-          new Attribute("class", "radio"),
-          new Attribute("href", Location.makeDynamicHref({}, viewType)),
-        ],
+        [new Attribute("href", Location.makeDynamicHref({}, viewType))],
         [t(viewTypeDisplayNames[viewType])]
       );
+    this.viewTypeButton = { explore: viewLink("explore"), charts: viewLink("charts") };
+    if (viewModel.model.imgsArray.length === 0) {
+      this.viewTypeButton.explore.removeAttribute("href");
+      this.viewTypeButton.explore.setAttribute("aria-disabled", "true");
     }
-    this.viewTypeButton = viewTypeButton as { [key in ViewType]: HTMLElement };
-    this.viewTypeButtonGroup = h(
-      "span",
-      [new Attribute("class", "dropdown-item")],
-      [t("Show view"), ...Object.values(this.viewTypeButton)]
-    );
 
     const sortKeyButton: { [key in SortKey]?: HTMLElement } = {};
     for (const sortKey of sortKeys) {
       sortKeyButton[sortKey] = h(
         "a",
         [
-          new Attribute("class", "radio"),
           new Attribute("href", Location.makeDynamicHref({}, "explore", sortKey)),
         ],
         [t(sortKeyDisplayNames[sortKey])]
@@ -89,34 +80,16 @@ export class Sidebar extends HTMLElement {
     }
     this.sortKeyButton = sortKeyButton as { [key in SortKey]: HTMLElement };
     this.sortKeyButtonGroup = h(
-      "span",
-      [new Attribute("class", "dropdown-item")],
+      "div",
+      [new Attribute("class", "report-sort")],
       [t("Sort by"), ...Object.values(this.sortKeyButton)]
     );
 
-    const menuButton = h(
-      "li",
-      [new Attribute("class", "menu-button")],
-      [
-        h(
-          "ul",
-          [new Attribute("class", "dropdown-menu")],
-          [
-            h("li", [], [importButton, fileInput]),
-            h("li", [], [exportButton]),
-            h("li", [], [this.viewTypeButtonGroup]),
-            h("li", [], [this.sortKeyButtonGroup]),
-          ]
-        ),
-      ]
-    );
-
-    this.appendChild(h("ul", [], [menuButton]));
-    this.appendChild(h("div", [new Attribute("class", "spacer")], []));
-
-    menuButton.addEventListener("click", () => {
-      menuButton.classList.toggle("active");
-    });
+    this.appendChild(h("nav", [new Attribute("aria-label", "QC views")],
+      Object.values(this.viewTypeButton)));
+    this.appendChild(this.sortKeyButtonGroup);
+    this.appendChild(h("div", [new Attribute("class", "rating-actions")],
+      [importButton, fileInput, exportButton]));
 
     importButton.addEventListener("click", (e) => {
       e.preventDefault();
@@ -171,32 +144,29 @@ export class Sidebar extends HTMLElement {
   }
 
   onLocationChange(loc: Location): void {
-    if (loc.viewType !== this.viewType) {
-      if (this.viewType === "zoom") {
-        this.classList.remove("hide");
-      } else if (this.viewType === "explore") {
-      } else if (this.viewType === "charts") {
-        this.sortKeyButtonGroup.classList.remove("hide");
+    this.viewType = loc.viewType;
+    this.hidden = loc.viewType === "zoom";
+    this.sortKeyButtonGroup.hidden = loc.viewType !== "explore";
+    for (const [type, link] of Object.entries(this.viewTypeButton)) {
+      if (type === loc.viewType) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
       }
-      if (this.viewType !== null) {
-        this.viewTypeButton[this.viewType].classList.remove("active");
-      }
-      this.viewType = loc.viewType;
-      if (this.viewType === "zoom") {
-        this.classList.add("hide");
-      } else if (this.viewType === "explore") {
-      } else if (this.viewType === "charts") {
-        this.sortKeyButtonGroup.classList.add("hide");
-      }
-      this.viewTypeButton[this.viewType].classList.add("active");
     }
-    if (loc.sortKey !== this.sortKey) {
-      if (this.sortKey !== null) {
-        this.sortKeyButton[this.sortKey].classList.remove("active");
-      }
-      this.sortKey = loc.sortKey;
-      if (this.sortKey !== null) {
-        this.sortKeyButton[this.sortKey].classList.add("active");
+    if (loc.hash && (loc.viewType === "explore" || loc.viewType === "zoom")) {
+      const explore = new Location("explore");
+      explore.hash = loc.hash;
+      explore.sortKey = loc.sortKey;
+      this.viewTypeButton.explore.setAttribute("href", explore.toFragmentIdentifier());
+    }
+    this.sortKey = loc.sortKey;
+    for (const [key, link] of Object.entries(this.sortKeyButton)) {
+      link.classList.toggle("active", key === this.sortKey);
+      if (key === this.sortKey) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
       }
     }
   }
