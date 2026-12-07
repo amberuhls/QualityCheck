@@ -17,8 +17,8 @@ export class Explore extends HTMLElement {
   pointsByHash: { [key: string]: HTMLElement } = {};
 
   pointContainer: HTMLElement;
-  sourceFilesContainer: HTMLElement;
-  relatedImgsContainer: HTMLElement;
+  sourceFilesContainer: HTMLDetailsElement;
+  relatedImgsContainer: HTMLDetailsElement;
   imgElement: HTMLImageElement;
   ratingButtonGroup: RatingButtonGroup;
 
@@ -42,18 +42,8 @@ export class Explore extends HTMLElement {
     this.imgElement = h("img", [], []) as HTMLImageElement;
 
     this.pointContainer = h("div", [new Attribute("class", "points")], []);
-    this.sourceFilesContainer = h("ul", [], []);
-    const sourceFilesElement = h(
-      "div",
-      [new Attribute("class", "extra")],
-      [h("span", [], [t("Source files")]), this.sourceFilesContainer]
-    );
-    this.relatedImgsContainer = h("ul", [], []);
-    const relatedImgsElement = h(
-      "div",
-      [new Attribute("class", "extra")],
-      [h("span", [], [t("Related images")]), this.relatedImgsContainer]
-    );
+    this.sourceFilesContainer = h("details", [], []);
+    this.relatedImgsContainer = h("details", [], []);
 
     const preview = h(
       "div",
@@ -80,7 +70,7 @@ export class Explore extends HTMLElement {
           h(
             "div",
             [new Attribute("class", "extras")],
-            [relatedImgsElement, sourceFilesElement]
+            [this.relatedImgsContainer, this.sourceFilesContainer]
           ),
           preview,
         ]
@@ -99,29 +89,30 @@ export class Explore extends HTMLElement {
     }
   };
   updateExtraInfo = (img: Img): void => {
-    this.clearChildren(this.sourceFilesContainer);
-    this.clearChildren(this.relatedImgsContainer);
-    for (const sourceFile of img.sourceFiles) {
-      this.sourceFilesContainer.appendChild(
-        h("a", [new Attribute("href", sourceFile)], [t(sourceFile)])
-      );
-    }
-    if (!img.relatedImgs) {
-      return;
-    }
-    for (const relatedImg of img.relatedImgs) {
-      var match = relatedImg.match(/^(?:.+?)([^\/]+)$/);
-      this.relatedImgsContainer.appendChild(
-        h(
-          "a",
-          [new Attribute("href", relatedImg), new Attribute("target", "_blank")],
-          [t(match[1])]
-        )
+    const sections = [
+      { section: this.relatedImgsContainer, label: "Related images", paths: img.relatedImgs || [] },
+      { section: this.sourceFilesContainer, label: "Source files", paths: img.sourceFiles },
+    ];
+    for (const { section, label, paths } of sections) {
+      section.hidden = paths.length === 0;
+      section.replaceChildren(
+        h("summary", [], [t(`${label} (${paths.length})`)]),
+        h("ul", [], paths.map(path => h("li", [], [
+          h("a", [
+            new Attribute("href", path),
+            new Attribute("target", "_blank"),
+            new Attribute("rel", "noopener"),
+            new Attribute("title", path),
+          ], [t(label === "Source files" ? path : path.split("/").pop())]),
+        ])))
       );
     }
   };
 
   onLocationChange(loc: Location): void {
+    if (loc.viewType !== "explore") {
+      return;
+    }
     if (loc.hash in this.imgsByHash) {
       this.imgElement.src = this.imgsByHash[loc.hash].path;
       this.updateExtraInfo(this.imgsByHash[loc.hash]);
@@ -132,9 +123,6 @@ export class Explore extends HTMLElement {
       // TODO show some kind of error
     }
 
-    if (loc.viewType !== "explore") {
-      return;
-    }
     if (loc.sortKey !== this.sortKey) {
       if (this.sortKey) {
         this.reportLists[this.sortKey].element.remove();
