@@ -46,6 +46,7 @@ export class BoxPlot extends HTMLElement {
     super();
 
     if (vals.length === 0) {
+      this.appendChild(h("p", [new Attribute("class", "empty-metric")], [t("No values available for this metric.")]));
       return;
     }
 

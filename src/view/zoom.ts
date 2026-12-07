@@ -18,6 +18,7 @@ export class Zoom extends HTMLElement {
   imgElement: HTMLImageElement;
   private viewport: HTMLElement;
   private zoomLevel: HTMLElement;
+  private queueStatus: HTMLElement;
   private reportHash: string | null = null;
   private scale = 1;
   private offsetX = 0;
@@ -115,6 +116,16 @@ export class Zoom extends HTMLElement {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "d" }));
     });
 
+    this.queueStatus = h("span", [new Attribute("role", "status")], []);
+    const queueButtons = [
+      { label: "Next unrated", rating: "none" as const },
+      { label: "Next to revisit", rating: "uncertain" as const },
+    ].map(({label, rating}) => {
+      const button = h("button", [new Attribute("type", "button")], [t(label)]);
+      button.addEventListener("click", () => this.jumpToRating(rating));
+      return button;
+    });
+
     const nav = h(
       "nav",
       [],
@@ -123,11 +134,12 @@ export class Zoom extends HTMLElement {
           "ul",
           [],
           [
+            h("li", [new Attribute("class", "buttons decision-buttons")], [this.ratingButtonGroup]),
             h("li", [], [closeButton]),
             h("li", [new Attribute("class", "zoom-tools")], [...zoomButtons, this.zoomLevel]),
             h("li", [new Attribute("class", "points")], [this.pointContainer]),
-            h("li", [new Attribute("class", "buttons")], [this.ratingButtonGroup]),
             h("li", [new Attribute("class", "buttons")], [previousButton, nextButton]),
+            h("li", [new Attribute("class", "zoom-tools queue-tools")], [...queueButtons, this.queueStatus]),
           ]
         ),
       ]
@@ -135,6 +147,40 @@ export class Zoom extends HTMLElement {
 
     this.appendChild(nav);
 
+  }
+
+  private jumpToRating(rating: "none" | "uncertain"): void {
+    const { model, navigatorViewModel } = this.viewModel;
+    const loc = model.locationProperty.get();
+    const leaves = navigatorViewModel.leafNodesByHash[loc.sortKey];
+    const current = leaves[loc.hash];
+    if (!current) {
+      return;
+    }
+
+    let next: string | undefined;
+    let first: string | undefined;
+    for (const [hash, item] of Object.entries(leaves)) {
+      if (hash === loc.hash || model.ratingPropertiesByHash.get(hash).get() !== rating) {
+        continue;
+      }
+      if (first === undefined || item.index < leaves[first].index) {
+        first = hash;
+      }
+      if (item.index > current.index && (next === undefined || item.index < leaves[next].index)) {
+        next = hash;
+      }
+    }
+    const target = next ?? first;
+    if (target === undefined) {
+      this.queueStatus.textContent = rating === "none"
+        ? "No other unrated reports."
+        : "No other reports to revisit.";
+      return;
+    }
+    const destination = loc.clone();
+    destination.hash = target;
+    model.locationProperty.set(destination);
   }
 
   private zoomBy(factor: number, x = this.viewport.clientWidth / 2, y = this.viewport.clientHeight / 2): void {
@@ -165,6 +211,7 @@ export class Zoom extends HTMLElement {
   onLocationChange(loc: Location): void {
     if (loc.viewType === "zoom" && loc.hash in this.imgsByHash && loc.hash !== this.reportHash) {
       this.reportHash = loc.hash;
+      this.queueStatus.textContent = "";
       this.imgElement.src = this.imgsByHash[loc.hash].path;
       this.imgElement.alt = "QC report image";
       this.resetZoom();

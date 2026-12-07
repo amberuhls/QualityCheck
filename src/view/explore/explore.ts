@@ -5,6 +5,7 @@ import { ReportList } from "./report-list";
 import { RatingButtonGroup } from "../rating";
 import { Attribute, h, t } from "../render";
 import { PointFactory } from "../point";
+import { reviewProgress } from "../review-progress";
 
 export class Explore extends HTMLElement {
   static define(): void {
@@ -25,6 +26,7 @@ export class Explore extends HTMLElement {
   sortKey: SortKey | null = null;
 
   reportLists: Record<SortKey, ReportList>;
+  private reportNavigation: HTMLElement;
 
   constructor(viewModel: ViewModel) {
     super();
@@ -59,6 +61,11 @@ export class Explore extends HTMLElement {
         ),
       ]
     );
+
+    this.reportNavigation = h("div", [new Attribute("class", "report-navigation")], [
+      reviewProgress(viewModel.model.ratingPropertiesByHash),
+    ]);
+    this.appendChild(this.reportNavigation);
 
     this.appendChild(
       h(
@@ -129,7 +136,7 @@ export class Explore extends HTMLElement {
       }
       this.sortKey = loc.sortKey;
       if (this.sortKey) {
-        this.prepend(this.reportLists[this.sortKey].element);
+        this.reportNavigation.appendChild(this.reportLists[this.sortKey].element);
       }
     }
     if (this.sortKey) {

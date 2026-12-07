@@ -105,6 +105,16 @@ qc-zoom {
         }
       }
 
+      .decision-buttons {
+        display: flex;
+        flex: 0 0 100%;
+
+        qc-rating-buttons {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+      }
+
       .button {
         width: 32px;
         background-color: darken($pane-background-color, 10%);
@@ -153,7 +163,7 @@ button {
     mask-image: icon("mood/v6");
   }
   &.uncertain::after {
-    mask-image: icon("sentiment_satisfied/v5");
+    mask-image: none;
   }
   &.bad::after {
     mask-image: icon("sentiment_very_dissatisfied/v5");
@@ -174,6 +184,83 @@ qc-zoom .back-to-reports {
 
   &:hover {
     border-color: $icon-color;
+  }
+}
+
+qc-rating-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+qc-explorer qc-rating-buttons .button,
+qc-zoom > nav > ul qc-rating-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  border: 1px solid #a3a3a3;
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    display: block;
+    order: -1;
+    width: 22px;
+    height: 22px;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    background-color: currentColor;
+  }
+
+  &.uncertain::after {
+    content: "⚑";
+    height: auto;
+    font-size: 20px;
+    background: none;
+    text-align: center;
+  }
+
+  &:hover {
+    border-color: $icon-color;
+  }
+
+  &.active {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px currentColor;
+
+    &.good {
+      background: $rating-good-background;
+      color: #20532d;
+    }
+
+    &.bad {
+      background: $rating-bad-background;
+      color: #842f29;
+    }
+
+    &.uncertain {
+      background: $rating-uncertain-background;
+      color: #694800;
+    }
+
+    &::after {
+      background-color: currentColor;
+    }
+
+    &.uncertain::after {
+      background: none;
+    }
   }
 }
 
@@ -199,7 +286,6 @@ qc-zoom .back-to-reports {
 
         > li.points {
           flex: 0 0 100%;
-          order: -1;
           overflow-x: auto;
         }
       }
@@ -227,5 +313,14 @@ qc-zoom > nav > ul .zoom-tools {
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     text-align: center;
+  }
+}
+
+qc-zoom > nav > ul .queue-tools {
+  flex-wrap: wrap;
+  height: auto;
+
+  [role="status"] {
+    font-size: 0.875rem;
   }
 }
