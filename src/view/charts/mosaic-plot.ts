@@ -70,11 +70,11 @@ export class MosaicPlot<
 
       const f = format(".0%");
       const layout = (length: number): void => {
-        const proportion = length / this.objs.length;
+        const proportion = this.objs.length ? length / this.objs.length : 0;
         const percentStr = f(proportion);
         
         let inflected = noun;
-        if (length > 1) {
+        if (length !== 1) {
           inflected = pluralize(noun);
         }
 

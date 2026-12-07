@@ -6,7 +6,7 @@ export function isViewType(s: string): s is ViewType {
 }
 
 export const viewTypeDisplayNames: { [key in ViewType]: string } = {
-  charts: "Charts",
+  charts: "QC overview",
   explore: "Explore reports",
   zoom: "Report detail view",
 } as const;

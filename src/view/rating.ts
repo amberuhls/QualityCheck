@@ -1,9 +1,9 @@
 import { ViewModel } from "../view-model";
-import { Rating, ratings, ratingDisplayNames, RatingProperty } from "../model";
+import { Rating, ratingDisplayNames, RatingProperty } from "../model";
 
 import { Attribute, h, t } from "./render";
 
-const ratingsForButtons: Rating[] = ["good", "uncertain", "bad"];
+const ratingsForButtons: Rating[] = ["good", "bad", "uncertain"];
 
 export class RatingButtonGroup extends HTMLElement {
   static define(): void {
@@ -28,8 +28,15 @@ export class RatingButtonGroup extends HTMLElement {
     for (const rating of ratingsForButtons) {
       this.ratingButton[rating] = h(
         "button",
-        [new Attribute("class", `button ${rating}`)],
-        [] // t(ratingDisplayNames[rating])
+        [
+          new Attribute("class", `button ${rating}`),
+          new Attribute("type", "button"),
+          new Attribute("aria-pressed", "false"),
+          new Attribute("title", rating === "uncertain"
+            ? "Flag this report to revisit and give it a final Good or Bad rating (S)"
+            : `${ratingDisplayNames[rating]} (${rating === "good" ? "W" : "X"})`),
+        ],
+        [t(ratingDisplayNames[rating])]
       );
       this.ratingButton[rating].addEventListener("click", () => {
         if (this.ratingProperty.get() === rating) {
@@ -48,6 +55,7 @@ export class RatingButtonGroup extends HTMLElement {
 
   onRatingChange = (rating: Rating): void => {
     for (const r of ratingsForButtons) {
+      this.ratingButton[r].setAttribute("aria-pressed", String(r === rating));
       if (r === rating) {
         this.ratingButton[r].classList.add("active");
       } else {
